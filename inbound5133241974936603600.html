@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ผู้จัดการแข่งขัน — ข้อมูลทีม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff4;--card:#fff;--ink:#1b2333;--mute:#5d6678;--line:#d5dae3;--err:#c62828;--c:#1b2333}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 80px}
+h1,h2,.k{font-family:Kanit,sans-serif;font-weight:700;margin:0}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.15}
+.sub{color:var(--mute);margin:6px 0 20px;font-size:14px}
+.panel{background:var(--card);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+input[type=password],input[type=search]{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+button{font:600 15px Sarabun,sans-serif;padding:10px 14px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:#fff;border-color:var(--ink);font:700 16px Kanit,sans-serif;width:100%;margin-top:10px;padding:12px}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible{outline:3px solid #111;outline-offset:2px}
+.msg{min-height:22px;margin-top:8px;font-weight:600;color:var(--err)}
+#app{display:none}
+.bar{display:grid;grid-template-columns:1fr;gap:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--card);border-radius:10px;padding:8px 14px;font-size:14px;color:var(--mute)}
+.chip b{font-family:Kanit,sans-serif;font-size:20px;color:var(--ink);margin-right:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border-color:var(--c);color:var(--c);background:#fff}
+.tab[aria-pressed=true]{background:var(--c);color:#fff}
+.team{background:var(--card);border-radius:12px;padding:14px 18px;margin-bottom:12px;border-left:8px solid var(--c)}
+.th{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tn{font-family:Kanit,sans-serif;font-weight:700;font-size:19px;overflow-wrap:anywhere}
+.tn span{color:var(--c);margin-right:8px}
+.tt{color:var(--mute);font-size:13px}
+.mem{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.mem:first-of-type{margin-top:8px}
+.mem i{font-style:normal;color:var(--mute)}
+.mem .nm{overflow-wrap:anywhere}
+.mem .rm{color:var(--mute);white-space:nowrap}
+.none{color:var(--mute);text-align:center;padding:24px}
+button.del{border-color:var(--err);color:var(--err);padding:6px 12px;font-size:14px}
+.act{margin-top:10px;text-align:right}
+#modal{display:none;position:fixed;inset:0;background:#000a;align-items:center;justify-content:center;padding:16px;z-index:10}
+.box{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%;border-top:6px solid var(--err)}
+.box h2{font-size:20px;color:var(--err);overflow-wrap:anywhere}
+.box p{margin:6px 0;overflow-wrap:anywhere}
+.box .mute{color:var(--mute);font-size:14px}
+.box label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#dOk{background:var(--err);border-color:var(--err);color:#fff}
+#dOk:disabled{background:#caa;border-color:#caa;cursor:not-allowed;opacity:1}
+@media print{#modal{display:none!important}body{background:#fff}.noprint{display:none!important}.team{break-inside:avoid;border:1px solid var(--line);border-left:8px solid var(--c)}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>ข้อมูลทีมที่สมัคร</h1>
+  <p class="sub noprint">สำหรับผู้จัดเท่านั้น · ข้อมูลดึงสดจากชีต</p>
+
+  <form class="panel noprint" id="login" autocomplete="off">
+    <label for="pin"><b>รหัสผู้ดูแล</b></label>
+    <input type="password" id="pin" autocomplete="current-password" placeholder="ใส่รหัส">
+    <button class="go" id="enter" type="submit">เข้าดูข้อมูล</button>
+    <div class="msg" id="lmsg" role="alert"></div>
+  </form>
+
+  <div id="app">
+    <div class="panel noprint">
+      <div class="bar">
+        <input type="search" id="q" placeholder="ค้นหาชื่อทีม ชื่อนักเรียน หรือห้อง" aria-label="ค้นหา">
+        <div class="btns">
+          <button id="refresh" type="button">รีเฟรช</button>
+          <button id="csv" type="button">ดาวน์โหลด CSV</button>
+          <button id="print" type="button">พิมพ์</button>
+          <button id="out" type="button">ออก</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tabs noprint" id="tabs"></div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="box">
+    <h2 id="dTitle"></h2>
+    <p id="dInfo"></p>
+    <p class="mute" id="dMem"></p>
+    <label for="dReason">เหตุผล</label>
+    <select id="dReason">
+      <option>ข้อมูลผิดปกติ</option>
+      <option>สละสิทธิ์</option>
+      <option>สมัครซ้ำ</option>
+      <option>อื่น ๆ</option>
+    </select>
+    <p class="mute">ลบแล้วทีมจะหายจากรายการและเปิดที่ให้ทีมอื่นสมัครได้ ระบบเก็บสำเนาไว้ในแท็บ "ลบแล้ว" ของชีต</p>
+    <div class="msg" id="dMsg" role="alert"></div>
+    <div class="two">
+      <button id="dCancel" type="button">ยกเลิก</button>
+      <button id="dOk" type="button" disabled>รอ 2 วินาที...</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzhh7Jb5vR15W3Tq4Xw0klKC8_cfGCqWCIH4b9QzZDjX5zEDl0gjEZhzycUS74REkpn/exec';
+const COLORS = {'ff':'#f25c05','rov-m':'#2f5bea','rov-f':'#d6336c'};
+const $ = id => document.getElementById(id);
+let pin = '', cats = [], cur = null;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+
+async function post(body){
+  const res = await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(body)});
+  const d = await res.json();
+  if(!d.ok) throw new Error(d.error || 'ทำรายการไม่สำเร็จ');
+  return d;
+}
+async function fetchData(){ return (await post({action:'admin',pin})).cats; }
+
+function show(){
+  $('login').style.display = 'none';
+  $('app').style.display = 'block';
+  if(!cur || !cats.some(c=>c.key===cur)) cur = cats[0].key;
+  draw();
+}
+
+function draw(){
+  const q = $('q').value.trim().toLowerCase();
+
+  const total = cats.reduce((n,c)=>n+c.teams.length,0);
+  const people = cats.reduce((n,c)=>n+c.teams.reduce((m,t)=>m+t.members.length,0),0);
+  const stats = $('stats'); stats.textContent = '';
+  [[total,'ทีมทั้งหมด'],[people,'คนทั้งหมด']].forEach(([n,t])=>{
+    const c = el('div','chip'); c.append(el('b','',String(n)), document.createTextNode(t)); stats.append(c);
+  });
+
+  const tabs = $('tabs'); tabs.textContent = '';
+  cats.forEach(c=>{
+    const b = el('button','tab',`${c.label} ${c.teams.length}/${c.max}`);
+    b.type = 'button';
+    b.style.setProperty('--c', COLORS[c.key]);
+    b.setAttribute('aria-pressed', c.key===cur);
+    b.onclick = ()=>{ cur = c.key; draw(); };
+    tabs.append(b);
+  });
+
+  const c = cats.find(x=>x.key===cur);
+  const list = $('list'); list.textContent = '';
+  const rows = c.teams.map((t,i)=>({t,i})).filter(({t})=>{
+    if(!q) return true;
+    return t.team.toLowerCase().includes(q) ||
+      t.members.some(m=>(m.name+' '+m.room).toLowerCase().includes(q));
+  });
+  if(!rows.length){ list.append(el('div','none', q ? 'ไม่พบข้อมูลที่ค้นหา' : 'ยังไม่มีทีมสมัครในรายการนี้')); return; }
+
+  rows.forEach(({t,i})=>{
+    const card = el('section','team');
+    card.style.setProperty('--c', COLORS[c.key]);
+    const head = el('div','th');
+    const tn = el('div','tn'); tn.append(el('span','',String(i+1)), document.createTextNode(t.team));
+    head.append(tn, el('div','tt','สมัคร '+t.time));
+    card.append(head);
+    t.members.forEach((m,j)=>{
+      const r = el('div','mem');
+      r.append(el('i','',String(j+1)), el('span','nm',m.name), el('span','rm',`ห้อง ${m.room} · เลขที่ ${m.no}`));
+      card.append(r);
+    });
+    const act = el('div','act noprint');
+    const del = el('button','del','ลบทีม'); del.type = 'button';
+    del.onclick = ()=>openDel(c,t);
+    act.append(del); card.append(act);
+    list.append(card);
+  });
+}
+
+let delCtx = null, delTimer = null;
+function startWait(){
+  const b = $('dOk'); let n = 2;
+  b.disabled = true; b.textContent = `รอ ${n} วินาที...`;
+  clearInterval(delTimer);
+  delTimer = setInterval(()=>{
+    n--;
+    if(n > 0){ b.textContent = `รอ ${n} วินาที...`; }
+    else { clearInterval(delTimer); b.disabled = false; b.textContent = 'ยืนยันลบ'; }
+  }, 1000);
+}
+function openDel(c,t){
+  delCtx = {cat:c.key, team:t.team, time:t.time};
+  $('dTitle').textContent = `ลบทีม "${t.team}" ?`;
+  $('dInfo').textContent = `${c.label} · สมาชิก ${t.members.length} คน`;
+  $('dMem').textContent = t.members.map(m=>m.name).join(', ');
+  $('dMsg').textContent = '';
+  $('dReason').selectedIndex = 0;
+  $('dCancel').disabled = false;
+  $('modal').style.display = 'flex';
+  startWait();
+  $('dCancel').focus();
+}
+function closeDel(){
+  clearInterval(delTimer); delCtx = null;
+  $('modal').style.display = 'none';
+}
+$('dCancel').onclick = closeDel;
+$('modal').addEventListener('click', e=>{ if(e.target === $('modal') && !$('dCancel').disabled) closeDel(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && delCtx && !$('dCancel').disabled) closeDel(); });
+$('dOk').onclick = async ()=>{
+  if(!delCtx || $('dOk').disabled) return;
+  const ok = $('dOk'), cancel = $('dCancel');
+  ok.disabled = true; cancel.disabled = true; ok.textContent = 'กำลังลบ...';
+  try{
+    const d = await post({action:'adminDelete', pin, cat:delCtx.cat, team:delCtx.team,
+      time:delCtx.time, reason:$('dReason').value});
+    cats = d.cats;
+    closeDel(); draw();
+  }catch(err){
+    $('dMsg').textContent = err.message || 'ลบไม่สำเร็จ';
+    cancel.disabled = false;
+    startWait();
+  }
+};
+
+function csvCell(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
+function downloadCsv(){
+  const head = ['รายการ','ลำดับ','ชื่อทีม','เวลาสมัคร'];
+  for(let i=1;i<=5;i++) head.push('ชื่อ '+i,'ห้อง '+i,'เลขที่ '+i);
+  const lines = [head.map(csvCell).join(',')];
+  cats.forEach(c=>c.teams.forEach((t,i)=>{
+    const row = [c.label,i+1,t.team,t.time];
+    for(let k=0;k<5;k++){ const m=t.members[k]; row.push(m?m.name:'', m?m.room:'', m?m.no:''); }
+    lines.push(row.map(csvCell).join(','));
+  }));
+  const blob = new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ทีมที่สมัคร.csv';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+$('login').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const btn = $('enter'), msg = $('lmsg');
+  pin = $('pin').value; msg.textContent = '';
+  if(!pin){ msg.textContent = 'ใส่รหัสก่อน'; return; }
+  btn.disabled = true; btn.textContent = 'กำลังตรวจ...';
+  try{
+    cats = await fetchData();
+    sessionStorage.setItem('adm', pin);
+    show();
+  }catch(err){
+    pin = ''; msg.textContent = err.message || 'เข้าไม่สำเร็จ';
+  }finally{
+    btn.disabled = false; btn.textContent = 'เข้าดูข้อมูล';
+  }
+});
+
+$('refresh').onclick = async ()=>{
+  const b = $('refresh'); b.disabled = true; b.textContent = 'กำลังโหลด...';
+  try{ cats = await fetchData(); draw(); }
+  catch(err){ alert(err.message || 'โหลดไม่สำเร็จ'); }
+  finally{ b.disabled = false; b.textContent = 'รีเฟรช'; }
+};
+$('q').addEventListener('input', draw);
+$('csv').onclick = downloadCsv;
+$('print').onclick = ()=>window.print();
+$('out').onclick = ()=>{
+  sessionStorage.removeItem('adm'); pin = ''; cats = [];
+  $('app').style.display = 'none'; $('login').style.display = 'block'; $('pin').value = '';
+};
+
+// เปิดซ้ำในแท็บเดิมไม่ต้องใส่รหัสอีก (หายเมื่อปิดแท็บ)
+(async ()=>{
+  const saved = sessionStorage.getItem('adm');
+  if(!saved) return;
+  pin = saved;
+  try{ cats = await fetchData(); show(); }catch(e){ pin = ''; sessionStorage.removeItem('adm'); }
+})();
+</script>
+</body>
+</html>
