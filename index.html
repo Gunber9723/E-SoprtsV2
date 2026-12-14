@@ -135,6 +135,31 @@ function choose(c){
   $('msg').textContent='';
 }
 
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+// ส่งใบสมัคร ถ้าเครือข่ายหลุด/หมดเวลา/ระบบแน่น จะลองใหม่เองสูงสุด 4 ครั้ง (ใช้ rid เดิมกันบันทึกซ้ำ)
+async function sendWithRetry(payload, onRetry){
+  const delays = [1500, 3500, 6000];
+  for(let i=0;i<=delays.length;i++){
+    try{
+      const ctrl = new AbortController();
+      const t = setTimeout(()=>ctrl.abort(), 20000);
+      let res;
+      try{
+        // text/plain เพื่อเลี่ยง CORS preflight ของ Apps Script
+        res = await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify(payload),signal:ctrl.signal});
+      } finally { clearTimeout(t); }
+      const out = await res.json();
+      if(out.ok) return out;
+      if(!out.retry) throw Object.assign(new Error(out.error||'ส่งไม่สำเร็จ'),{final:true});
+    }catch(err){
+      if(err.final) throw err;
+    }
+    if(i<delays.length){ onRetry(i+2); await sleep(delays[i]+Math.random()*800); }
+  }
+  throw new Error('ระบบแน่นมาก ส่งไม่สำเร็จหลังลองหลายครั้ง');
+}
+
 $('form').addEventListener('submit', async e=>{
   e.preventDefault();
   if(!cat) return;
@@ -163,11 +188,10 @@ $('form').addEventListener('submit', async e=>{
 
   const btn=$('send'); btn.disabled=true; btn.textContent='กำลังส่ง...';
   try{
-    // text/plain เพื่อเลี่ยง CORS preflight ของ Apps Script
-    const res = await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({cat:cat.key,team,members,website:$('website').value})});
-    const out = await res.json();
-    if(!out.ok) throw new Error(out.error||'ส่งไม่สำเร็จ');
+    const rid = (crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2));
+    await sendWithRetry({cat:cat.key,team,members,website:$('website').value,rid},
+      n=>{ msg.className='msg'; msg.textContent='ระบบกำลังแน่น กำลังลองส่งใหม่อัตโนมัติ (ครั้งที่ '+n+')...'; });
+    msg.textContent='';
     $('form').style.display='none'; $('pick').style.display='none';
     $('doneTxt').textContent=`ทีม "${team}" (${cat.label}) ลงทะเบียนแล้ว`;
     $('done').style.display='block';
