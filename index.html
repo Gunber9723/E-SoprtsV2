@@ -81,7 +81,8 @@ input.bad{border-color:var(--err);background:#fff4f4}
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzhh7Jb5vR15W3Tq4Xw0klKC8_cfGCqWCIH4b9QzZDjX5zEDl0gjEZhzycUS74REkpn/exec';
 
 const CATS = [
-  {key:'ff',   label:'Free Fire',      size:4, max:12, color:'#f25c05', note:' · ชาย/หญิงรวมกัน'},
+  {key:'ff-low', label:'Free Fire ม.ต้น',  size:4, max:12, color:'#e8590c', grades:[1,3], note:' · ม.1-3 ชาย/หญิงรวมกัน'},
+  {key:'ff-high',label:'Free Fire ม.ปลาย', size:4, max:12, color:'#a8280e', grades:[4,6], note:' · ม.4-6 ชาย/หญิงรวมกัน'},
   {key:'rov-m',label:'ROV ชาย',        size:5, max:8,  color:'#2f5bea', note:''},
   {key:'rov-f',label:'ROV หญิง',       size:5, max:8,  color:'#d6336c', note:''},
 ];
@@ -126,7 +127,7 @@ function choose(c){
     h+=`<div class="member">
       <div class="who">คนที่ ${i}</div>
       <input type="text" data-f="name" placeholder="ชื่อ-นามสกุล" aria-label="ชื่อ-นามสกุล คนที่ ${i}">
-      <input type="text" data-f="room" placeholder="ห้อง เช่น 6/1" aria-label="ห้อง คนที่ ${i}">
+      <input type="text" data-f="room" placeholder="ห้อง เช่น ${c.grades?c.grades[0]:6}/1" aria-label="ห้อง คนที่ ${i}">
       <input type="text" data-f="no" inputmode="numeric" placeholder="เลขที่" aria-label="เลขที่ คนที่ ${i}">
     </div>`;
   }
@@ -177,6 +178,19 @@ $('form').addEventListener('submit', async e=>{
     if(!/^\d{1,2}$/.test(no)&&!bad) bad=g('no');
     members.push({name,room,no});
   });
+  if(!bad && cat.grades){
+    const [lo,hi]=cat.grades;
+    const rooms=document.querySelectorAll('[data-f=room]');
+    for(let i=0;i<members.length;i++){
+      const g=parseInt(String(members[i].room).replace(/[๐-๙]/g,d=>d.charCodeAt(0)-0x0E50).replace(/^\s*ม\.?\s*/,''),10);
+      if(!(g>=lo&&g<=hi)){
+        rooms[i].classList.add('bad'); rooms[i].focus();
+        msg.className='msg err';
+        msg.textContent=`คนที่ ${i+1}: รายการนี้รับเฉพาะ ม.${lo}-${hi} ใส่ห้องในรูปแบบ เช่น ${lo}/1`;
+        return;
+      }
+    }
+  }
   if(bad){
     bad.classList.add('bad'); bad.focus();
     msg.className='msg err';
